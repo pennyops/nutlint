@@ -9,6 +9,7 @@ import sys
 
 from . import nut00, nut01, nut02, nut08, nut11, nut12, nut13, nut18, nut20, nut26, nut27, nut28, nut29, prose, tokens
 
+LEGACY_FIRST = {"20-test.md"}  # cashubtc/nuts 91c7cde: tests/20-test.md is v3 (BLS12-381) now
 MODULES = [("00-tests.md", nut00), ("00-tests.md", tokens), ("01-tests.md", nut01), ("02-tests.md", nut02), ("11-test.md", nut11), ("12-tests.md", nut12), ("13-tests.md", nut13), ("18-tests.md", nut18), ("20-test.md", nut20), ("26-test.md", nut26), ("27-test.md", nut27), ("28-tests.md", nut28), ("29-tests.md", nut29)]
 
 
@@ -39,6 +40,9 @@ def main(argv):
 
     for fname, mod in MODULES:
         path = os.path.join(tests, fname)
+        legacy = os.path.join(argv[1], "legacy", "tests", fname)
+        if fname in LEGACY_FIRST and os.path.exists(legacy):  # v3 rewrote these; pre-v3 vectors live in legacy/
+            path = legacy
         if not os.path.exists(path):  # keysets-v3 layout moves superseded NUTs to legacy/
             path = os.path.join(argv[1], "legacy", "tests", fname)
         if not os.path.exists(path):
